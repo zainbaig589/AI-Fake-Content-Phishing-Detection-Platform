@@ -1,0 +1,23 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Database (personal data)
+*.db
+
+# Large dataset files
+data/Fake.csv
+data/True.csv
+
+# Environment
+.env
+venv/
+env/
+
+# VS Code settings
+.vscode/
+
+# OS junk
+.DS_Store
+Thumbs.db

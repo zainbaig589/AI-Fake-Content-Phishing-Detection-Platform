@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Detection Platform — Home</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ─── Navbar ─────────────────────────────────────────────── -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-brand">
+      <div class="brand-icon">🛡️</div>
+      <span class="brand-name">DETECT<span>AI</span></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">⬡ <span>Home</span></a></li>
+      <li><a href="news.html">📰 <span>Fake News</span></a></li>
+      <li><a href="url.html">🔗 <span>URL Check</span></a></li>
+      <li><a href="history.html">🕘 <span>History</span></a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ─── Main ─────────────────────────────────────────────────── -->
+<main class="page-wrapper">
+
+  <!-- Hero -->
+  <section class="page-hero">
+    <div class="hero-tag">AI-Powered Threat Intelligence</div>
+    <h1 class="hero-title">
+      Detect <span class="highlight">Misinformation</span><br>
+      & Phishing Threats
+    </h1>
+    <p class="hero-subtitle">
+      Machine learning models trained to expose fake news and malicious URLs.
+      Real-time analysis. Zero configuration needed.
+    </p>
+    <div style="display:flex; align-items:center; justify-content:center; gap:8px; font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);">
+      <span class="live-dot"></span>
+      <span id="api-status">Connecting to API…</span>
+    </div>
+  </section>
+
+  <!-- Live Stats -->
+  <div class="stats-bar fade-in">
+    <div class="stat-item">
+      <span class="stat-value" id="stat-total">—</span>
+      <span class="stat-label">Total Scans</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value" id="stat-news">—</span>
+      <span class="stat-label">News Analyzed</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value" id="stat-urls">—</span>
+      <span class="stat-label">URLs Checked</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value" id="stat-fake" style="color:var(--danger)">—</span>
+      <span class="stat-label">Fake News Found</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value" id="stat-phishing" style="color:var(--warning)">—</span>
+      <span class="stat-label">Phishing URLs</span>
+    </div>
+  </div>
+
+  <!-- Feature Cards -->
+  <div class="feature-grid">
+
+    <a href="news.html" class="feature-card news-card">
+      <span class="feature-icon">📰</span>
+      <div class="feature-title">Fake News Detection</div>
+      <p class="feature-desc">
+        Paste any news article or headline. Our TF-IDF + Logistic Regression
+        model classifies it as Real or Fake with a confidence score.
+      </p>
+      <div class="feature-btn">Analyze Article →</div>
+    </a>
+
+    <a href="url.html" class="feature-card url-card">
+      <span class="feature-icon">🔗</span>
+      <div class="feature-title">Phishing URL Scanner</div>
+      <p class="feature-desc">
+        Submit any URL for instant phishing analysis. Our hybrid rule engine
+        scores 12+ signals and returns a risk score from 0 to 100.
+      </p>
+      <div class="feature-btn">Scan URL →</div>
+    </a>
+
+    <a href="history.html" class="feature-card" style="border-color: var(--border);">
+      <span class="feature-icon">🕘</span>
+      <div class="feature-title">Scan History</div>
+      <p class="feature-desc">
+        Browse all previous analyses stored in the local SQLite database.
+        Filter by type and review past results anytime.
+      </p>
+      <div class="feature-btn" style="background:rgba(0,212,255,0.04); color:var(--text-secondary); border:1px solid var(--border);">View History →</div>
+    </a>
+
+  </div>
+
+  <!-- Tech Stack -->
+  <div class="card fade-in">
+    <div class="card-header">
+      <div class="card-icon icon-blue">⚙</div>
+      <span class="card-title">Technology Stack</span>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:16px;">
+      <div>
+        <div style="font-family:var(--font-display); font-size:0.72rem; letter-spacing:0.12em; color:var(--text-muted); text-transform:uppercase; margin-bottom:10px;">Backend</div>
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <span style="font-family:var(--font-mono); font-size:0.8rem; color:var(--accent)">▸ FastAPI + Uvicorn</span>
+          <span style="font-family:var(--font-mono); font-size:0.8rem; color:var(--text-secondary)">▸ Scikit-learn</span>
+          <span style="font-family:var(--font-mono); font-size:0.8rem; color:var(--text-secondary)">▸ SQLite</span>
+        </div>
+      </div>
+      <div>
+        <div style="font-family:var(--font-display); font-size:0.72rem; letter-spacing:0.12em; color:var(--text-muted); text-transform:uppercase; margin-bottom:10px;">ML Model</div>
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <span style="font-family:var(--font-mono); font-size:0.8rem; color:var(--accent)">▸ TF-IDF Vectorizer</span>
+          <span style="font-family:var(--font-mono); font-size:0.8rem; color:var(--text-secondary)">▸ Logistic Regression</span>
+          <span style="font-family:var(--font-mono); font-size:0.8rem; color:var(--text-secondary)">▸ Joblib persistence</span>
+        </div>
+      </div>
+      <div>
+        <div style="font-family:var(--font-display); font-size:0.72rem; letter-spacing:0.12em; color:var(--text-muted); text-transform:uppercase; margin-bottom:10px;">Frontend</div>
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <span style="font-family:var(--font-mono); font-size:0.8rem; color:var(--accent)">▸ Vanilla HTML/CSS/JS</span>
+          <span style="font-family:var(--font-mono); font-size:0.8rem; color:var(--text-secondary)">▸ Fetch API</span>
+          <span style="font-family:var(--font-mono); font-size:0.8rem; color:var(--text-secondary)">▸ CSS Animations</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer class="footer">
+  <div class="page-wrapper">
+    DetectAI &nbsp;·&nbsp; AI Fake Content & Phishing Detection Platform &nbsp;·&nbsp;
+    <span style="color: var(--accent);">localhost:8000</span>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+<script>
+  // Check API status
+  async function checkAPI() {
+    const el = document.getElementById("api-status");
+    try {
+      const data = await apiGet("/health");
+      el.textContent = data.models_loaded
+        ? "API online — ML models loaded"
+        : "API online — models not loaded (run train_model.py)";
+      el.style.color = data.models_loaded ? "var(--success)" : "var(--warning)";
+    } catch {
+      el.textContent = "API offline — start the backend with uvicorn";
+      el.style.color = "var(--danger)";
+    }
+  }
+
+  // Load dashboard stats
+  loadStats({
+    total_scans:       "stat-total",
+    news_scans:        "stat-news",
+    url_scans:         "stat-urls",
+    fake_news_detected:"stat-fake",
+    phishing_detected: "stat-phishing",
+  });
+
+  checkAPI();
+</script>
+</body>
+</html>

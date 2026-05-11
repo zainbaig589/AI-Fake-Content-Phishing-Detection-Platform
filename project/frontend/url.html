@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>URL Phishing Scanner — DetectAI</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-brand">
+      <div class="brand-icon">🛡️</div>
+      <span class="brand-name">DETECT<span>AI</span></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">⬡ <span>Home</span></a></li>
+      <li><a href="news.html">📰 <span>Fake News</span></a></li>
+      <li><a href="url.html">🔗 <span>URL Check</span></a></li>
+      <li><a href="history.html">🕘 <span>History</span></a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="page-wrapper">
+
+  <section class="page-hero" style="padding-bottom: 32px;">
+    <div class="hero-tag">Hybrid Rule-Based Analysis</div>
+    <h1 class="hero-title">
+      Phishing URL <span class="highlight">Scanner</span>
+    </h1>
+    <p class="hero-subtitle">
+      Enter any URL for instant phishing analysis. Scores 12+ signals including
+      HTTPS, suspicious keywords, domain structure, and obfuscation tricks.
+    </p>
+  </section>
+
+  <div style="display:grid; grid-template-columns:1fr 340px; gap:24px; align-items:start;">
+
+    <!-- ─── Input Card ──────────────────────────────────────── -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-red">🔗</div>
+        <span class="card-title">URL Input</span>
+      </div>
+
+      <label class="form-label" for="url-input">Enter URL to Scan</label>
+      <input
+        type="text"
+        id="url-input"
+        placeholder="https://example.com or paste any suspicious link…"
+        style="font-size:0.92rem; padding:16px;"
+      />
+
+      <div style="display:flex; align-items:center; gap:12px; margin-top:16px; flex-wrap:wrap;">
+        <button class="btn btn-danger" id="scan-btn" onclick="scanURL()">
+          🔍 Scan URL
+        </button>
+        <button
+          class="btn"
+          style="background:transparent; color:var(--text-muted); border:1px solid var(--border); font-size:0.78rem; padding:10px 16px;"
+          onclick="loadSample()">
+          Load Sample
+        </button>
+      </div>
+
+      <!-- Spinner -->
+      <div class="spinner-wrap" id="spinner">
+        <div class="spinner"></div>
+        <span class="spinner-msg">Analyzing URL signals…</span>
+      </div>
+
+      <!-- Error -->
+      <div class="error-msg" id="error-msg"></div>
+
+      <!-- Result -->
+      <div class="result-panel" id="result-panel">
+
+        <div class="result-header">
+          <div class="result-badge" id="result-label">—</div>
+          <div style="font-family:var(--font-mono); font-size:0.78rem; color:var(--text-muted);" id="domain-text"></div>
+        </div>
+
+        <!-- Risk Meter -->
+        <div class="meter-label">
+          <span>Risk Score</span>
+          <span id="risk-pct">0 / 100</span>
+        </div>
+        <div class="meter-track" style="height:12px;">
+          <div class="meter-fill" id="risk-bar"></div>
+        </div>
+
+        <!-- Risk scale labels -->
+        <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:0.65rem; color:var(--text-muted); margin-top:4px;">
+          <span style="color:var(--success)">SAFE</span>
+          <span style="color:var(--warning)">SUSPICIOUS</span>
+          <span style="color:var(--danger)">PHISHING</span>
+        </div>
+
+        <!-- Signals list -->
+        <div style="margin-top:20px;">
+          <div style="font-family:var(--font-display); font-size:0.72rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-muted); margin-bottom:10px;">
+            Detection Signals
+          </div>
+          <div class="flags-list" id="flags-list"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ─── Sidebar ─────────────────────────────────────────── -->
+    <div style="display:flex; flex-direction:column; gap:16px;">
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon icon-red">⚙</div>
+          <span class="card-title">Detection Signals</span>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div class="flag-item">HTTPS / SSL check (+15)</div>
+          <div class="flag-item">URL total length (+10–20)</div>
+          <div class="flag-item">'@' symbol in URL (+25)</div>
+          <div class="flag-item">IP address as domain (+30)</div>
+          <div class="flag-item">Excessive subdomains (+10–20)</div>
+          <div class="flag-item">Phishing keywords (+10–30)</div>
+          <div class="flag-item">Suspicious TLD (+20)</div>
+          <div class="flag-item">Hyphen abuse (+8–15)</div>
+          <div class="flag-item">URL encoding / obfuscation (+8–20)</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon icon-gold">📊</div>
+          <span class="card-title">Risk Thresholds</span>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="badge badge-safe">Safe</span>
+            <span style="font-family:var(--font-mono); font-size:0.78rem; color:var(--text-muted);">0 – 34</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="badge badge-suspicious">Suspicious</span>
+            <span style="font-family:var(--font-mono); font-size:0.78rem; color:var(--text-muted);">35 – 59</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="badge badge-phishing">Phishing</span>
+            <span style="font-family:var(--font-mono); font-size:0.78rem; color:var(--text-muted);">60 – 100</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="background:rgba(255,60,90,0.04); border-color:rgba(255,60,90,0.15);">
+        <div style="font-family:var(--font-mono); font-size:0.72rem; color:var(--danger); margin-bottom:8px;">ENDPOINT</div>
+        <code style="font-family:var(--font-mono); font-size:0.78rem; color:var(--text-secondary);">POST /check-url</code>
+      </div>
+
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="footer">
+  <div class="page-wrapper">DetectAI &nbsp;·&nbsp; URL Phishing Scanner &nbsp;·&nbsp; Hybrid Rule Engine</div>
+</footer>
+
+<script src="script.js"></script>
+<script>
+  const SAMPLES = [
+    "https://secure-bank-verify-login.xyz/account/confirm?token=abc123",
+    "https://google.com",
+    "http://192.168.1.1/login/verify/confirm/bank/paypal",
+    "https://paypal-security-alert.login-verify.com/update/account",
+    "https://github.com/openai/gpt-4",
+    "http://free-prize-winner.top/claim?user=you@gmail.com",
+  ];
+
+  let sampleIdx = 0;
+  function loadSample() {
+    document.getElementById("url-input").value = SAMPLES[sampleIdx % SAMPLES.length];
+    sampleIdx++;
+  }
+
+  async function scanURL() {
+    const url = document.getElementById("url-input").value.trim();
+    const btn = document.getElementById("scan-btn");
+    const spinner = document.getElementById("spinner");
+    const errorEl = document.getElementById("error-msg");
+    const resultPanel = document.getElementById("result-panel");
+
+    // Reset
+    hideError(errorEl);
+    resultPanel.className = "result-panel";
+    document.getElementById("risk-bar").style.width = "0%";
+    document.getElementById("flags-list").innerHTML = "";
+
+    if (!url) {
+      showError(errorEl, "Please enter a URL before scanning.");
+      return;
+    }
+
+    btn.disabled = true;
+    setLoading(true, spinner, "Analyzing URL signals…");
+
+    try {
+      const data = await apiPost("/check-url", { url });
+
+      const cls        = data.result.toLowerCase();  // safe / suspicious / phishing
+      const risk       = data.risk_score;
+      const flags      = data.flags || [];
+      const domain     = data.domain || "";
+
+      // Update labels
+      document.getElementById("result-label").textContent = data.result.toUpperCase();
+      document.getElementById("result-label").className = `result-badge ${cls}`;
+      document.getElementById("domain-text").textContent = domain ? `↳ ${domain}` : "";
+      document.getElementById("risk-pct").textContent = `${risk} / 100`;
+
+      // Show result panel
+      showResult(resultPanel, cls);
+      animateMeter(document.getElementById("risk-bar"), risk, cls);
+
+      // Render flags
+      const flagsEl = document.getElementById("flags-list");
+      flags.forEach(flag => {
+        const div = document.createElement("div");
+        const isSafe = flag.toLowerCase().includes("no suspicious");
+        div.className = `flag-item${isSafe ? " safe-signal" : ""}`;
+        div.textContent = flag;
+        flagsEl.appendChild(div);
+      });
+
+    } catch (err) {
+      showError(errorEl, err.message || "Failed to reach API. Is the backend running?");
+    } finally {
+      btn.disabled = false;
+      setLoading(false, spinner);
+    }
+  }
+
+  // Scan on Enter
+  document.getElementById("url-input").addEventListener("keydown", e => {
+    if (e.key === "Enter") scanURL();
+  });
+</script>
+</body>
+</html>

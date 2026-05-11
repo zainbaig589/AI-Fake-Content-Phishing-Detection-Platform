@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fake News Detector — DetectAI</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-brand">
+      <div class="brand-icon">🛡️</div>
+      <span class="brand-name">DETECT<span>AI</span></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">⬡ <span>Home</span></a></li>
+      <li><a href="news.html">📰 <span>Fake News</span></a></li>
+      <li><a href="url.html">🔗 <span>URL Check</span></a></li>
+      <li><a href="history.html">🕘 <span>History</span></a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="page-wrapper">
+
+  <section class="page-hero" style="padding-bottom: 32px;">
+    <div class="hero-tag">NLP Machine Learning</div>
+    <h1 class="hero-title">
+      Fake News <span class="highlight">Detector</span>
+    </h1>
+    <p class="hero-subtitle">
+      Paste a news headline or article below. The model will classify it
+      as <strong style="color:var(--danger)">Fake</strong> or
+      <strong style="color:var(--success)">Real</strong> with a confidence score.
+    </p>
+  </section>
+
+  <div style="display:grid; grid-template-columns:1fr 340px; gap:24px; align-items:start;">
+
+    <!-- ─── Input Card ────────────────────────────────────────── -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-blue">📰</div>
+        <span class="card-title">Article / Headline Input</span>
+      </div>
+
+      <label class="form-label" for="news-input">Paste News Text</label>
+      <textarea
+        id="news-input"
+        rows="9"
+        placeholder="e.g. BREAKING: Scientists discover that drinking coffee causes superpowers, governments worldwide begin suppression campaign…"
+      ></textarea>
+
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-top:16px; flex-wrap:wrap; gap:12px;">
+        <button class="btn btn-primary" id="analyze-btn" onclick="analyzeNews()">
+          🔍 Analyze Text
+        </button>
+        <button
+          class="btn"
+          style="background:transparent; color:var(--text-muted); border:1px solid var(--border); font-size:0.78rem; padding:10px 16px;"
+          onclick="loadSample()">
+          Load Sample
+        </button>
+      </div>
+
+      <!-- Spinner -->
+      <div class="spinner-wrap" id="spinner">
+        <div class="spinner"></div>
+        <span class="spinner-msg">Running NLP pipeline…</span>
+      </div>
+
+      <!-- Error -->
+      <div class="error-msg" id="error-msg"></div>
+
+      <!-- Result -->
+      <div class="result-panel" id="result-panel">
+        <div class="result-header">
+          <div class="result-badge" id="result-label">—</div>
+          <div style="font-family:var(--font-mono); font-size:0.78rem; color:var(--text-muted);" id="confidence-text"></div>
+        </div>
+
+        <div class="meter-label">
+          <span>Confidence</span>
+          <span id="confidence-pct">0%</span>
+        </div>
+        <div class="meter-track">
+          <div class="meter-fill" id="confidence-bar"></div>
+        </div>
+
+        <div style="margin-top:14px; font-family:var(--font-mono); font-size:0.78rem; color:var(--text-muted);">
+          Tokens analyzed: <span id="token-count" style="color:var(--accent);">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── Sidebar Info ────────────────────────────────────────── -->
+    <div style="display:flex; flex-direction:column; gap:16px;">
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon icon-blue">⚡</div>
+          <span class="card-title">How It Works</span>
+        </div>
+        <ol style="display:flex; flex-direction:column; gap:12px; padding-left:0; list-style:none;">
+          <li style="display:flex; gap:10px; align-items:flex-start;">
+            <span style="font-family:var(--font-mono); font-size:0.7rem; color:var(--accent); background:var(--accent-glow2); border:1px solid rgba(0,212,255,0.2); padding:2px 7px; border-radius:2px; flex-shrink:0; margin-top:2px;">01</span>
+            <span style="font-size:0.83rem; color:var(--text-secondary);">Text is lowercased, punctuation and stopwords removed</span>
+          </li>
+          <li style="display:flex; gap:10px; align-items:flex-start;">
+            <span style="font-family:var(--font-mono); font-size:0.7rem; color:var(--accent); background:var(--accent-glow2); border:1px solid rgba(0,212,255,0.2); padding:2px 7px; border-radius:2px; flex-shrink:0; margin-top:2px;">02</span>
+            <span style="font-size:0.83rem; color:var(--text-secondary);">TF-IDF (10K features, bigrams) converts text to vectors</span>
+          </li>
+          <li style="display:flex; gap:10px; align-items:flex-start;">
+            <span style="font-family:var(--font-mono); font-size:0.7rem; color:var(--accent); background:var(--accent-glow2); border:1px solid rgba(0,212,255,0.2); padding:2px 7px; border-radius:2px; flex-shrink:0; margin-top:2px;">03</span>
+            <span style="font-size:0.83rem; color:var(--text-secondary);">Logistic Regression classifier predicts probability</span>
+          </li>
+          <li style="display:flex; gap:10px; align-items:flex-start;">
+            <span style="font-family:var(--font-mono); font-size:0.7rem; color:var(--accent); background:var(--accent-glow2); border:1px solid rgba(0,212,255,0.2); padding:2px 7px; border-radius:2px; flex-shrink:0; margin-top:2px;">04</span>
+            <span style="font-size:0.83rem; color:var(--text-secondary);">Result saved to local SQLite database</span>
+          </li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon icon-red">⚠</div>
+          <span class="card-title">Fake News Signals</span>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div class="flag-item">Sensational ALL-CAPS language</div>
+          <div class="flag-item">Unverified anonymous sources</div>
+          <div class="flag-item">Conspiracy / secret society claims</div>
+          <div class="flag-item">Medical miracle cure promises</div>
+          <div class="flag-item">Government coverup narratives</div>
+        </div>
+      </div>
+
+      <div class="card" style="background:var(--accent-glow2); border-color:rgba(0,212,255,0.15);">
+        <div style="font-family:var(--font-mono); font-size:0.72rem; color:var(--accent); margin-bottom:8px;">ENDPOINT</div>
+        <code style="font-family:var(--font-mono); font-size:0.78rem; color:var(--text-secondary);">POST /predict-news</code>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<footer class="footer">
+  <div class="page-wrapper">DetectAI &nbsp;·&nbsp; Fake News Detection &nbsp;·&nbsp; TF-IDF + Logistic Regression</div>
+</footer>
+
+<script src="script.js"></script>
+<script>
+  const SAMPLES = [
+    "SHOCKING: Government secretly putting mind control chemicals in the water supply, whistleblower reveals banned documents proving deep state conspiracy.",
+    "Federal Reserve raises interest rates by 25 basis points amid ongoing inflation concerns. Economists expect one more hike before the end of the quarter.",
+    "Scientists PROVE that 5G towers are melting people's brains! Banned documentary exposes the TRUTH big pharma doesn't want you to know!",
+    "New archaeological discovery near Rome sheds light on ancient trading routes used during the late Republic period, according to researchers at the University of Bologna.",
+  ];
+
+  let sampleIdx = 0;
+  function loadSample() {
+    document.getElementById("news-input").value = SAMPLES[sampleIdx % SAMPLES.length];
+    sampleIdx++;
+  }
+
+  async function analyzeNews() {
+    const text = document.getElementById("news-input").value.trim();
+    const btn = document.getElementById("analyze-btn");
+    const spinner = document.getElementById("spinner");
+    const errorEl = document.getElementById("error-msg");
+    const resultPanel = document.getElementById("result-panel");
+
+    // Reset UI
+    hideError(errorEl);
+    resultPanel.className = "result-panel";
+    document.getElementById("confidence-bar").style.width = "0%";
+
+    if (!text) {
+      showError(errorEl, "Please enter some text before analyzing.");
+      return;
+    }
+    if (text.split(/\s+/).length < 5) {
+      showError(errorEl, "Please enter at least 5 words for a reliable prediction.");
+      return;
+    }
+
+    btn.disabled = true;
+    setLoading(true, spinner, "Running NLP pipeline…");
+
+    try {
+      const data = await apiPost("/predict-news", { text });
+
+      // Populate result
+      const label = data.prediction;           // "Fake" or "Real"
+      const conf  = data.confidence;           // 0–100
+      const cls   = label.toLowerCase();
+
+      document.getElementById("result-label").textContent = label.toUpperCase();
+      document.getElementById("result-label").className = `result-badge ${cls}`;
+      document.getElementById("confidence-text").textContent = `${conf}% confidence`;
+      document.getElementById("confidence-pct").textContent  = `${conf}%`;
+      document.getElementById("token-count").textContent = data.cleaned_length ?? "—";
+
+      showResult(resultPanel, cls);
+      animateMeter(document.getElementById("confidence-bar"), conf, cls);
+
+    } catch (err) {
+      showError(errorEl, err.message || "Failed to reach API. Is the backend running?");
+    } finally {
+      btn.disabled = false;
+      setLoading(false, spinner);
+    }
+  }
+
+  // Allow Enter key
+  document.getElementById("news-input").addEventListener("keydown", e => {
+    if (e.ctrlKey && e.key === "Enter") analyzeNews();
+  });
+</script>
+</body>
+</html>

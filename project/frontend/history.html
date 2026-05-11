@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scan History — DetectAI</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-brand">
+      <div class="brand-icon">🛡️</div>
+      <span class="brand-name">DETECT<span>AI</span></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">⬡ <span>Home</span></a></li>
+      <li><a href="news.html">📰 <span>Fake News</span></a></li>
+      <li><a href="url.html">🔗 <span>URL Check</span></a></li>
+      <li><a href="history.html">🕘 <span>History</span></a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="page-wrapper">
+
+  <section class="page-hero" style="padding-bottom: 32px;">
+    <div class="hero-tag">Local SQLite Database</div>
+    <h1 class="hero-title">
+      Scan <span class="highlight">History</span>
+    </h1>
+    <p class="hero-subtitle">
+      All previous analyses stored in your local database. Filter by type,
+      review confidence scores, and track detection trends.
+    </p>
+  </section>
+
+  <!-- Stats Bar -->
+  <div class="stats-bar fade-in" style="margin-bottom:28px;">
+    <div class="stat-item">
+      <span class="stat-value" id="stat-total">—</span>
+      <span class="stat-label">Total Scans</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value" id="stat-news">—</span>
+      <span class="stat-label">News Scans</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value" id="stat-urls">—</span>
+      <span class="stat-label">URL Scans</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value" id="stat-fake" style="color:var(--danger)">—</span>
+      <span class="stat-label">Fake Detected</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value" id="stat-phishing" style="color:var(--warning)">—</span>
+      <span class="stat-label">Phishing URLs</span>
+    </div>
+  </div>
+
+  <!-- History Card -->
+  <div class="card">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
+      <div class="card-header" style="margin-bottom:0;">
+        <div class="card-icon icon-blue">🕘</div>
+        <span class="card-title">Recent Scans</span>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <div class="filter-row" style="margin:0;">
+          <button class="filter-btn active" data-filter="all" onclick="filterHistory('all', this)">All</button>
+          <button class="filter-btn" data-filter="news" onclick="filterHistory('news', this)">News</button>
+          <button class="filter-btn" data-filter="url" onclick="filterHistory('url', this)">URLs</button>
+        </div>
+        <button
+          class="btn"
+          style="background:transparent; color:var(--text-muted); border:1px solid var(--border); font-size:0.75rem; padding:7px 14px;"
+          onclick="loadHistory(currentFilter)">
+          ↻ Refresh
+        </button>
+      </div>
+    </div>
+
+    <!-- Error -->
+    <div class="error-msg" id="error-msg"></div>
+
+    <!-- Loading -->
+    <div class="spinner-wrap" id="spinner" style="margin-bottom:16px;">
+      <div class="spinner"></div>
+      <span class="spinner-msg">Fetching history…</span>
+    </div>
+
+    <!-- Table container -->
+    <div id="table-container">
+      <div class="empty-state">
+        <span class="empty-icon">🔍</span>
+        <p>Loading scan history…</p>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer class="footer">
+  <div class="page-wrapper">DetectAI &nbsp;·&nbsp; Scan History &nbsp;·&nbsp; SQLite Storage</div>
+</footer>
+
+<script src="script.js"></script>
+<script>
+  let currentFilter = "all";
+  let allRecords = [];
+
+  function getBadgeClass(type, result) {
+    if (type === "news") {
+      return result === "Fake" ? "badge-fake" : "badge-real";
+    } else {
+      const r = result.toLowerCase();
+      if (r === "phishing")   return "badge-phishing";
+      if (r === "suspicious") return "badge-suspicious";
+      return "badge-safe";
+    }
+  }
+
+  function renderTable(records) {
+    const container = document.getElementById("table-container");
+
+    if (!records || records.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <span class="empty-icon">🔍</span>
+          <p>No scan records found. Run some analyses first!</p>
+        </div>`;
+      return;
+    }
+
+    const rows = records.map(r => {
+      const typeBadge   = `<span class="badge badge-${r.type}">${r.type === "news" ? "NEWS" : "URL"}</span>`;
+      const resultBadge = `<span class="badge ${getBadgeClass(r.type, r.result)}">${r.result}</span>`;
+      const conf        = r.confidence != null ? `${r.confidence.toFixed(1)}` : "—";
+      const confColor   = r.result === "Fake" || r.result === "Phishing"
+                          ? "var(--danger)" : r.result === "Suspicious"
+                          ? "var(--warning)" : "var(--success)";
+
+      return `
+        <tr>
+          <td>${typeBadge}</td>
+          <td class="input-cell" title="${escapeHtml(r.input)}">${escapeHtml(truncate(r.input, 65))}</td>
+          <td>${resultBadge}</td>
+          <td style="font-family:var(--font-mono); color:${confColor};">${conf}</td>
+          <td style="color:var(--text-muted); white-space:nowrap;">${formatTime(r.timestamp)}</td>
+        </tr>`;
+    }).join("");
+
+    container.innerHTML = `
+      <div style="overflow-x:auto;">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Input</th>
+              <th>Result</th>
+              <th>Score</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+      <div style="margin-top:12px; font-family:var(--font-mono); font-size:0.72rem; color:var(--text-muted); text-align:right;">
+        Showing ${records.length} record${records.length !== 1 ? "s" : ""}
+      </div>`;
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  async function loadHistory(filter = "all") {
+    currentFilter = filter;
+    const spinner  = document.getElementById("spinner");
+    const errorEl  = document.getElementById("error-msg");
+
+    hideError(errorEl);
+    setLoading(true, spinner, "Fetching history…");
+
+    try {
+      const endpoint = filter && filter !== "all"
+        ? `/history?type=${filter}&limit=100`
+        : "/history?limit=100";
+
+      const data = await apiGet(endpoint);
+      allRecords = data.records || [];
+      renderTable(allRecords);
+    } catch (err) {
+      showError(errorEl, err.message || "Failed to fetch history. Is the backend running?");
+      renderTable([]);
+    } finally {
+      setLoading(false, spinner);
+    }
+  }
+
+  function filterHistory(filter, btn) {
+    // Update active button
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    loadHistory(filter);
+  }
+
+  // Init
+  loadStats({
+    total_scans:        "stat-total",
+    news_scans:         "stat-news",
+    url_scans:          "stat-urls",
+    fake_news_detected: "stat-fake",
+    phishing_detected:  "stat-phishing",
+  });
+
+  loadHistory("all");
+</script>
+</body>
+</html>
